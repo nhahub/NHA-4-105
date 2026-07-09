@@ -1,0 +1,12 @@
+expression Asset =
+		let
+		    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+		    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Changed Type",{{"Column1", "Asset"}}),
+		    #"Removed Columns" = Table.RemoveColumns(#"Renamed Columns",{"Asset"})
+		in
+		    #"Removed Columns"
+	lineageTag: 402ac2c4-0bc3-479a-839a-8cb9bb0ed902
+
+	annotation PBI_ResultType = Table
+

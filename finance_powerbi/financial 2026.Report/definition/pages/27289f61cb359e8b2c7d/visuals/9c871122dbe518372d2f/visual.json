@@ -1,0 +1,75 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
+  "name": "9c871122dbe518372d2f",
+  "position": {
+    "x": 945.02861542409858,
+    "y": 162.93596817656871,
+    "z": 14,
+    "height": 240.72475298344668,
+    "width": 285.9263441550109,
+    "tabOrder": 4
+  },
+  "visual": {
+    "visualType": "donutChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Asset (2)"
+                    }
+                  },
+                  "Property": "Asset"
+                }
+              },
+              "queryRef": "Asset (2).Asset",
+              "nativeQueryRef": "Asset",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Inflation Measures"
+                    }
+                  },
+                  "Property": "Recommended Allocation Pct"
+                }
+              },
+              "queryRef": "Inflation Measures.Recommended Allocation Pct",
+              "nativeQueryRef": "Recommended Allocation Pct"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Inflation Measures"
+                  }
+                },
+                "Property": "Recommended Allocation Pct"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

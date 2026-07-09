@@ -1,0 +1,41 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "name": "37bc7123793daf3fe162",
+  "position": {
+    "x": 1035.4373387613896,
+    "y": 14.659322387748116,
+    "z": 6000,
+    "height": 100,
+    "width": 215,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Inflation Measures"
+                    }
+                  },
+                  "Property": "Inflation Trend Status"
+                }
+              },
+              "queryRef": "Inflation Measures.Inflation Trend Status",
+              "nativeQueryRef": "Inflation Trend Status"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "isDefaultSort": true
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

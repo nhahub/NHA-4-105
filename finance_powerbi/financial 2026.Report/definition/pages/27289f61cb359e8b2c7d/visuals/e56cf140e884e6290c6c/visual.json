@@ -1,0 +1,55 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
+  "name": "e56cf140e884e6290c6c",
+  "position": {
+    "x": 373.17592711407673,
+    "y": 6.30719876812524,
+    "z": 4,
+    "height": 130.34877454125498,
+    "width": 249.134351340947
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Inflation Measures"
+                    }
+                  },
+                  "Property": "BTC High Inflation2"
+                }
+              },
+              "queryRef": "Inflation Measures.BTC High Inflation2",
+              "nativeQueryRef": "BTC High Inflation2"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Inflation Measures"
+                  }
+                },
+                "Property": "BTC High Inflation2"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

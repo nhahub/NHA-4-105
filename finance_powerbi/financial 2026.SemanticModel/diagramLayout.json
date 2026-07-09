@@ -1,0 +1,152 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 274.43276076377265,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 379.36800470210142,
+            "y": 121.50391711662644
+          },
+          "nodeIndex": "data source finance",
+          "nodeLineageTag": "54f3a60f-f981-4d93-adbc-c4782f2744e6",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 379.30910760890248,
+            "y": 453.7951871850064
+          },
+          "nodeIndex": "Fact_SP500_Index",
+          "nodeLineageTag": "33d87ff8-0530-4377-a4b9-f9d726d21bd8",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 738.76189422179937,
+            "y": 0
+          },
+          "nodeIndex": "DateTable",
+          "nodeLineageTag": "b98d28a7-4f60-4c92-9d5e-89157a4903a5",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 5
+        },
+        {
+          "location": {
+            "x": 1279.4406818753941,
+            "y": 128.8975935925032
+          },
+          "nodeIndex": "Monthly_Data",
+          "nodeLineageTag": "98078e78-7ded-4585-9146-9fbc485053a8",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 7
+        },
+        {
+          "location": {
+            "x": 995.44068187539415,
+            "y": 176.8975935925032
+          },
+          "nodeIndex": "SP500_Monthly",
+          "nodeLineageTag": "4c8d8a97-d24f-4502-9f73-e8c9577282a0",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 6
+        },
+        {
+          "location": {
+            "x": 1000.5251257054986,
+            "y": 368.4767684010049
+          },
+          "nodeIndex": "Inflation Measures",
+          "nodeLineageTag": "70940377-e007-4a24-994d-b4de707fdae3",
+          "size": {
+            "height": 199.53357647464543,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 769.31472904763655,
+            "y": 538.068530447314
+          },
+          "nodeIndex": "Summary_Metrics",
+          "nodeLineageTag": "236fcc11-f3e1-439c-aafe-bb99b713e56c",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 1184.1315742664917,
+            "y": 269.034265223657
+          },
+          "nodeIndex": "Asset (2)",
+          "nodeLineageTag": "3f8e7641-7552-4ffe-b60c-8de8e8ed6e29",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1184.1315742664917,
+            "y": 269.034265223657
+          },
+          "nodeIndex": "Correlation",
+          "nodeLineageTag": "643dfa31-f7d1-4569-9124-dcb994d20ec3",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1317.3757730337604,
+            "y": 590.59836369136451
+          },
+          "nodeIndex": "Crisis_Events",
+          "nodeLineageTag": "d38dca36-4ac4-41e3-a5b1-0e2bb3e0b214",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 79.553182037699955,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

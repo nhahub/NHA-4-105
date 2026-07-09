@@ -1,0 +1,57 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
+  "name": "63b3a42c1e8a60040304",
+  "position": {
+    "x": 572.90388810470938,
+    "y": 419.42871808032851,
+    "z": 9,
+    "height": 296.43834210188629,
+    "width": 405.76312074939045,
+    "tabOrder": 3
+  },
+  "visual": {
+    "visualType": "scatterChart",
+    "query": {
+      "queryState": {
+        "X": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Monthly_Data"
+                    }
+                  },
+                  "Property": "Inflation"
+                }
+              },
+              "queryRef": "Monthly_Data.Inflation",
+              "nativeQueryRef": "Inflation",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Monthly_Data"
+                    }
+                  },
+                  "Property": "BTC"
+                }
+              },
+              "queryRef": "Monthly_Data.BTC",
+              "nativeQueryRef": "BTC"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}
