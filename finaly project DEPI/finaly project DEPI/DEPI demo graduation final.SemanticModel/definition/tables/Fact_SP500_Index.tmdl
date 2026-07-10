@@ -1,0 +1,51 @@
+table Fact_SP500_Index
+	isHidden
+	lineageTag: 33d87ff8-0530-4377-a4b9-f9d726d21bd8
+
+	column Date
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: 2c813f6f-8617-4131-b41e-c712c76664d3
+		summarizeBy: none
+		sourceColumn: Date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column SP500_Market_Proxy
+		dataType: double
+		isHidden
+		lineageTag: 2d96d02a-dc1d-4c41-842b-b1b2be876e42
+		summarizeBy: sum
+		sourceColumn: SP500_Market_Proxy
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Fact_SP500_Index = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\ALIENWARE\OneDrive\Dokumente\DEPI_Grad\honey final project.xlsx"), null, true),
+				    Sheet1_Sheet = Source{[Item="Sheet1",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Sheet1_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Date", type date}, {"symbol", type text}, {"open", type number}, {"high", type number}, {"low", type number}, {"close", type number}, {"volume", Int64.Type}, {"daily_return", type number}, {"moving_avg_7", type number}, {"moving_avg_30", type number}, {"volatility", type number}, {"RSI", type number}, {"MACD", type number}, {"MACD_signal", type number}, {"asset_type", type text}, {"gold_price", type number}, {"inflation_rate", type number}, {"BTC", type number}, {"ETH", type number}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Changed Type",{{"inflation_rate", "CPI Index"}}),
+				    #"Grouped Rows" = Table.Group(#"Renamed Columns", {"Date"}, {{"Count", each List.Average([close]), type nullable number}}),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Grouped Rows",{{"Count", "SP500_Market_Proxy"}})
+				in
+				    #"Renamed Columns1"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

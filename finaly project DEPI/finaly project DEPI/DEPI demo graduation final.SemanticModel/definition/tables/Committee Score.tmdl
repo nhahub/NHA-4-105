@@ -1,0 +1,32 @@
+table 'Committee Score'
+	lineageTag: 63e50ac7-5821-4163-8afd-a75e3a624b1b
+
+	column 'Committee Score'
+		dataType: string
+		lineageTag: fe716113-403f-4324-9074-9b32151bfe32
+		summarizeBy: none
+		sourceColumn: Committee Score
+
+		annotation SummarizationSetBy = Automatic
+
+	column Score
+		dataType: double
+		lineageTag: 0ac89559-5f46-40f6-abb2-eaa2601b11a1
+		summarizeBy: none
+		sourceColumn: Score
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'Committee Score' = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("PYxBC8IwDEb/Ssl5DBGEeXWCeBteSw9hpBgsiaRh/n1rB94+eN97McJdckFnlbCYOq2/CQNM4wRpiHAz/fgzLA2JM5aGzuOxoxnf7FiaR5Vsw7956vjKG1nlzOuev5BQZu+B/fHg+gqzipuWLh4gpS8=", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [#"Committee Score" = _t, Score = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Committee Score", type text}, {"Score", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

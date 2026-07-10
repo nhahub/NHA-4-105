@@ -1,0 +1,54 @@
+table SP500_Monthly
+	isHidden
+	lineageTag: 4c8d8a97-d24f-4502-9f73-e8c9577282a0
+
+	column Month
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: 5c2ec66a-bf27-45d6-b8b6-fd9b967b3db2
+		summarizeBy: none
+		sourceColumn: Month
+
+		variation Variation
+			isDefault
+			relationship: 2d16783c-c019-4b09-865a-e8ffdf5d1024
+			defaultHierarchy: LocalDateTable_43adbdcf-c0bc-4503-bb0f-90fb0b7fb46f.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column SP500
+		dataType: double
+		isHidden
+		lineageTag: cd259675-9b1c-4f38-ab2d-f23fdb304dc5
+		summarizeBy: sum
+		sourceColumn: SP500
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition SP500_Monthly = m
+		mode: import
+		source =
+				let
+				    Source = Fact_SP500_Index,
+				    #"Inserted Start of Month" = Table.AddColumn(Source, "Start of Month", each Date.StartOfMonth([Date]), type date),
+				    #"Filtered Rows" = Table.SelectRows(#"Inserted Start of Month", each ([Start of Month] <> null and [Start of Month] <> #date(2017, 2, 1) and [Start of Month] <> #date(2017, 3, 1) and [Start of Month] <> #date(2017, 4, 1) and [Start of Month] <> #date(2017, 5, 1) and [Start of Month] <> #date(2017, 6, 1) and [Start of Month] <> #date(2017, 7, 1) and [Start of Month] <> #date(2017, 8, 1) and [Start of Month] <> #date(2017, 9, 1) and [Start of Month] <> #date(2017, 10, 1) and [Start of Month] <> #date(2017, 11, 1) and [Start of Month] <> #date(2017, 12, 1))),
+				    #"Renamed Columns" = Table.RenameColumns(#"Filtered Rows",{{"Start of Month", "Month"}}),
+				    #"Grouped Rows" = Table.Group(#"Renamed Columns", {"Month"}, {{"SP500", each List.Average([SP500_Market_Proxy]), type nullable number}})
+				in
+				    #"Grouped Rows"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

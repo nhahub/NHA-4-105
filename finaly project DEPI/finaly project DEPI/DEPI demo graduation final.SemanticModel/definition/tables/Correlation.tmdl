@@ -1,0 +1,92 @@
+table Correlation
+	lineageTag: 643dfa31-f7d1-4569-9124-dcb994d20ec3
+
+	measure Gold_CPI_Correlation = ```
+			
+			VAR AvgGold = CALCULATE(AVERAGE('Monthly_Data'[Gold]), ALLSELECTED('Monthly_Data'))
+			VAR AvgInflation = CALCULATE(AVERAGE('Monthly_Data'[Inflation]), ALLSELECTED('Monthly_Data'))
+			RETURN
+			    DIVIDE(
+			        SUMX(
+			            'Monthly_Data',
+			            ('Monthly_Data'[Gold] - AvgGold) * ('Monthly_Data'[Inflation] - AvgInflation)
+			        ),
+			        SQRT(
+			            SUMX('Monthly_Data', ('Monthly_Data'[Gold] - AvgGold) ^ 2) * 
+			            SUMX('Monthly_Data', ('Monthly_Data'[Inflation] - AvgInflation) ^ 2)
+			        )
+			    )
+			```
+		lineageTag: db1d1387-540a-45c4-851b-a92254bd4391
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure BTC_CPI_Correlation = ```
+			
+			VAR AvgBTC = CALCULATE(AVERAGE('Monthly_Data'[BTC]), ALLSELECTED('Monthly_Data'))
+			VAR AvgInflation = CALCULATE(AVERAGE('Monthly_Data'[Inflation]), ALLSELECTED('Monthly_Data'))
+			RETURN
+			    DIVIDE(
+			        SUMX(
+			            'Monthly_Data',
+			            ('Monthly_Data'[BTC] - AvgBTC) * ('Monthly_Data'[Inflation] - AvgInflation)
+			        ),
+			        SQRT(
+			            SUMX('Monthly_Data', ('Monthly_Data'[BTC] - AvgBTC) ^ 2) * 
+			            SUMX('Monthly_Data', ('Monthly_Data'[Inflation] - AvgInflation) ^ 2)
+			        )
+			    )
+			```
+		lineageTag: 5cf009a1-71f9-4f3c-ba04-9b3caa622cc1
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Gold_CPI_R_Squared = [Gold_CPI_Correlation] ^ 2
+		lineageTag: cdb299f7-a193-497d-986c-9f7c229cbe36
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure BTC_CPI_R_Squared = [BTC_CPI_Correlation] ^ 2
+		lineageTag: ec436382-d4a6-4c20-a3b5-095d0bef55a5
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure SP500_CPI_Correlation = ```
+			
+			VAR AvgSP500 = CALCULATE(AVERAGE('Monthly_Data'[SP500]), ALLSELECTED('Monthly_Data'))
+			VAR AvgInflation = CALCULATE(AVERAGE('Monthly_Data'[Inflation]), ALLSELECTED('Monthly_Data'))
+			RETURN
+			    DIVIDE(
+			        SUMX(
+			            'Monthly_Data',
+			            ('Monthly_Data'[SP500] - AvgSP500) * ('Monthly_Data'[Inflation] - AvgInflation)
+			        ),
+			        SQRT(
+			            SUMX('Monthly_Data', ('Monthly_Data'[SP500] - AvgSP500) ^ 2) * 
+			            SUMX('Monthly_Data', ('Monthly_Data'[Inflation] - AvgInflation) ^ 2)
+			        )
+			    )
+			```
+		lineageTag: 0a4751f5-79e9-4f1c-9848-e9aa2ed8cd2c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Pair
+		dataType: string
+		lineageTag: 86430c70-4bb9-4094-be7d-40de0a9e7e1a
+		summarizeBy: none
+		sourceColumn: Pair
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Correlation = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45Wcs/PSVHQV3DKLEnOz8xTitWBCwUHmBoYgAWgkgixWAA=", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Pair = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Pair", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

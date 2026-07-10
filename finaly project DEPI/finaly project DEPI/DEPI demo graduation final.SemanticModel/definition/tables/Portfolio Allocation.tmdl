@@ -1,0 +1,32 @@
+table 'Portfolio Allocation'
+	lineageTag: 0d809440-984a-41c0-94d0-42f24e5d4a0c
+
+	column Asset
+		dataType: string
+		lineageTag: 66d996e6-23c6-4343-b574-fd64ed4cab0f
+		summarizeBy: none
+		sourceColumn: Asset
+
+		annotation SummarizationSetBy = Automatic
+
+	column Allocation
+		dataType: double
+		lineageTag: 3254c08f-4ebf-4825-a936-18b667aea251
+		summarizeBy: sum
+		sourceColumn: Allocation
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'Portfolio Allocation' = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WCg4wNTBQ0lEyMVBVitWJVnLPz0kBco1NIVynEGcgzwjEiwUA", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Asset = _t, Allocation = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Asset", type text}, {"Allocation", Percentage.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

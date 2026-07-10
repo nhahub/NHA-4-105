@@ -1,0 +1,37 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["data source finance","Inflation Measures","Fact_SP500_Index","Monthly_Data","SP500_Monthly","Summary_Metrics","Asset","Asset (2)","Correlation","Portfolio Allocation","Committee Score","Scenario Allocation"]
+
+annotation PBI_RemovedChildren = [{"remoteItemId":{"foreignKeyRelationship":{"fromTableLocalLineageTag":"98078e78-7ded-4585-9146-9fbc485053a8","fromColumnLocalLineageTag":"8906cc1f-7c10-4fb4-8337-44a3f64a1042","toTableLocalLineageTag":"4c8d8a97-d24f-4502-9f73-e8c9577282a0","toColumnLocalLineageTag":"5c2ec66a-bf27-45d6-b8b6-fd9b967b3db2"}},"objectType":"Relationship"}]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table 'data source finance'
+ref table DateTableTemplate_efe5778e-572e-4d73-b2a2-ff129c225083
+ref table 'Inflation Measures'
+ref table Fact_SP500_Index
+ref table DateTable
+ref table LocalDateTable_30db7b66-8254-43a6-a473-80a1152e280a
+ref table Monthly_Data
+ref table SP500_Monthly
+ref table LocalDateTable_43adbdcf-c0bc-4503-bb0f-90fb0b7fb46f
+ref table Summary_Metrics
+ref table 'Asset (2)'
+ref table Correlation
+ref table Crisis_Events
+ref table LocalDateTable_c48a9ef3-bc07-4f2e-8da5-9495c8972fd6
+ref table LocalDateTable_f99eff86-5a32-4aec-baa0-c12c2e085b08
+ref table 'Portfolio Allocation'
+ref table 'Committee Score'
+ref table 'Scenario Allocation'
+
+ref cultureInfo en-US
+

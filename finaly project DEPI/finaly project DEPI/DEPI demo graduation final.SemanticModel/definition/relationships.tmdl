@@ -1,0 +1,32 @@
+relationship 21f8afd5-fff9-4c7f-b937-d81243eeb845
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DateTable.Date
+	toColumn: LocalDateTable_30db7b66-8254-43a6-a473-80a1152e280a.Date
+
+relationship 32d7ccd2-b882-5dc9-689c-158a0392f3a0
+	fromColumn: 'data source finance'.Date
+	toColumn: DateTable.Date
+
+relationship 1fa8cefb-3a4e-5c8d-d425-ad6dc330b58d
+	fromColumn: Fact_SP500_Index.Date
+	toColumn: DateTable.Date
+
+relationship 2d16783c-c019-4b09-865a-e8ffdf5d1024
+	joinOnDateBehavior: datePartOnly
+	fromColumn: SP500_Monthly.Month
+	toColumn: LocalDateTable_43adbdcf-c0bc-4503-bb0f-90fb0b7fb46f.Date
+
+relationship e0d3da00-189f-f0bb-e81f-e13c0fff8753
+	fromColumn: Monthly_Data.Month
+	toColumn: DateTable.Date
+
+relationship 28a9d3ac-6e91-4bb5-9ba0-01ffd1950c75
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Crisis_Events.'Start Date'
+	toColumn: LocalDateTable_c48a9ef3-bc07-4f2e-8da5-9495c8972fd6.Date
+
+relationship 104200ee-b95b-46a2-b7c8-744f2cd7fd53
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Crisis_Events.'End Date'
+	toColumn: LocalDateTable_f99eff86-5a32-4aec-baa0-c12c2e085b08.Date
+

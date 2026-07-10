@@ -1,0 +1,189 @@
+table Monthly_Data
+	lineageTag: 98078e78-7ded-4585-9146-9fbc485053a8
+
+	column Month
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 8906cc1f-7c10-4fb4-8337-44a3f64a1042
+		summarizeBy: none
+		sourceColumn: Month
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Gold
+		dataType: double
+		lineageTag: c09a86fd-d215-4735-823e-8474fd741f26
+		summarizeBy: none
+		sourceColumn: Gold
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Inflation
+		dataType: double
+		lineageTag: 23ae5025-5d00-4a10-8ff4-159b73cd6c9e
+		summarizeBy: none
+		sourceColumn: Inflation
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		annotation __PBI_SemanticLinks = [{"LinkTarget":{"TableName":"Monthly_Data","TableItemName":"CPI Historical Distribution","ObjectType":4},"LinkType":"UsedInGroup"}]
+
+	column BTC
+		dataType: double
+		lineageTag: 10a51bd2-3c75-4e6a-a6ee-76c8773bb608
+		summarizeBy: none
+		sourceColumn: BTC
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ETH
+		dataType: double
+		lineageTag: f6904b6c-e3d9-46f6-a03c-e8559f021b1a
+		summarizeBy: none
+		sourceColumn: ETH
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column SP500
+		dataType: double
+		lineageTag: 467abf5a-0925-45a5-b020-7ecc567068df
+		summarizeBy: sum
+		sourceColumn: SP500
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Month Name' =
+			
+			FORMAT(Monthly_Data[Month], "MMM")
+		lineageTag: 780c5e03-7264-4846-b0f4-7419731dfdfc
+		summarizeBy: none
+		sortByColumn: 'Month Number'
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Number' =
+			
+			MONTH(Monthly_Data[Month])
+		formatString: 0
+		lineageTag: b0637f10-f7bb-47c0-a31d-db1ffa6d0159
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year =
+			
+			YEAR(Monthly_Data[Month])
+		formatString: 0
+		lineageTag: 1baed97b-530c-4a03-b6c4-8fed4f990d68
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Inflation Regime' =
+			
+			VAR CPIValue =
+			    Monthly_Data[Inflation]
+			
+			RETURN
+			SWITCH(
+			    TRUE(),
+			    CPIValue < 260, "Low",
+			    CPIValue < 290, "Moderate",
+			    CPIValue < 310, "High",
+			    "Extreme"
+			)
+		lineageTag: f8f1ea21-765d-4650-9fcf-c72ffe5e5034
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Regime Score' =
+			
+			SWITCH(
+			    Monthly_Data[Inflation Regime],
+			    "Low",1,
+			    "Moderate",2,
+			    "High",3,
+			    "Extreme",4
+			)
+		formatString: 0
+		lineageTag: 2b5ecf4a-e005-4461-afaf-63b9b98de172
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	column 'CPI Historical Distribution' =
+			IF(
+				ISBLANK('Monthly_Data'[Inflation]),
+				BLANK(),
+				IF(
+					'Monthly_Data'[Inflation] >= 0,
+					ROUNDDOWN('Monthly_Data'[Inflation] / 5, 0) * 5,
+					ROUNDUP('Monthly_Data'[Inflation] / 5, 0) * 5
+				)
+			)
+		lineageTag: 509b00d8-f69c-40dc-a978-d8eeda9f1a86
+		summarizeBy: none
+
+		extendedProperty GroupingMetadata =
+				{
+				  "version": 0,
+				  "groupedColumns": [
+				    {
+				      "Column": {
+				        "Expression": {
+				          "SourceRef": {
+				            "Entity": "Monthly_Data"
+				          }
+				        },
+				        "Property": "Inflation"
+				      }
+				    }
+				  ],
+				  "binningMetadata": {
+				    "binSize": {
+				      "value": 5.0,
+				      "unit": 0
+				    }
+				  }
+				}
+
+		annotation GroupingDesignState = {"Version":0,"Sources":[{"Name":"m","Entity":"Monthly_Data"}],"GroupedColumns":[{"Column":{"Expression":{"SourceRef":{"Source":"m"}},"Property":"Inflation"}}],"BinItem":{"Expression":{"Floor":{"Expression":{"Column":{"Expression":{"SourceRef":{"Source":"m"}},"Property":"Inflation"}},"Size":5.0}}}}
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Monthly_Data = m
+		mode: import
+		source =
+				let
+				    Source = #"data source finance",
+				    #"Removed Other Columns" = Table.SelectColumns(Source,{"Date", "gold_price", "inflation_rate", "BTC", "ETH"}),
+				    #"Inserted Start of Month" = Table.AddColumn(#"Removed Other Columns", "Start of Month", each Date.StartOfMonth([Date]), type date),
+				    #"Renamed Columns" = Table.RenameColumns(#"Inserted Start of Month",{{"Start of Month", "Month"}}),
+				    #"Grouped Rows" = Table.Group(#"Renamed Columns", {"Month"}, {{"Gold", each List.Average([gold_price]), type nullable number}, {"Inflation", each List.Average([inflation_rate]), type nullable number}, {"BTC", each List.Average([BTC]), type nullable number}, {"ETH", each List.Average([ETH]), type nullable number}}),
+				    #"Filtered Rows" = Table.SelectRows(#"Grouped Rows", each ([Month] <> null and [Month] <> #date(2017, 2, 1) and [Month] <> #date(2017, 3, 1) and [Month] <> #date(2017, 4, 1) and [Month] <> #date(2017, 5, 1) and [Month] <> #date(2017, 6, 1) and [Month] <> #date(2017, 7, 1) and [Month] <> #date(2017, 8, 1) and [Month] <> #date(2017, 9, 1) and [Month] <> #date(2017, 10, 1) and [Month] <> #date(2017, 11, 1) and [Month] <> #date(2017, 12, 1))),
+				    #"Merged Queries" = Table.NestedJoin(#"Filtered Rows", {"Month"}, SP500_Monthly, {"Month"}, "SP500_Monthly", JoinKind.LeftOuter),
+				    #"Expanded SP500_Monthly" = Table.ExpandTableColumn(#"Merged Queries", "SP500_Monthly", {"SP500"}, {"SP500"})
+				in
+				    #"Expanded SP500_Monthly"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

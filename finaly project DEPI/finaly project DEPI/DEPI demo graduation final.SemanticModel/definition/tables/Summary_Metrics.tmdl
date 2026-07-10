@@ -1,0 +1,45 @@
+table Summary_Metrics
+	lineageTag: 236fcc11-f3e1-439c-aafe-bb99b713e56c
+
+	measure 'Summary Value' =
+			
+			SWITCH(
+			    SELECTEDVALUE(Summary_Metrics[Metric]),
+			    "Current Headline CPI", FORMAT([CPI YoY % New],"0.00%"),
+			    "Macro Z-Score Value", FORMAT([CPI Z Score],"0.00"),
+			    "Inflation Momentum (3M)", FORMAT([CPI Momentum],"0.00"),
+			    "Inflation Trend Status", [Inflation Trend Status]
+			)
+		lineageTag: 8e528b39-1bed-4617-9844-d6545dfc24c9
+
+	measure 'Summary Status' =
+			
+			SWITCH(
+			    SELECTEDVALUE(Summary_Metrics[Metric]),
+			    "Current Headline CPI", [CPI Status],
+			    "Macro Z-Score Value", [Z Score Status],
+			    "Inflation Momentum (3M)", [Momentum Status],
+			    "Inflation Trend Status", [Trend Status Detail]
+			)
+		lineageTag: 4448f2cc-aa79-47fd-9850-34d2a5ce71bc
+
+	column Metric
+		dataType: string
+		lineageTag: f753dd88-2a58-465c-8640-4d4846450905
+		summarizeBy: none
+		sourceColumn: Metric
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Summary_Metrics = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45Wci4tKkrNK1HwSE1MycnMS1VwDvBUitWJVvJNTC7KV4jSDU7OL0pVCEvMKU0Fi3vmpeUklmTm5yn45ucCdZbmKmgY+2qiyYUADU1RCC5JLCktVoqNBQA=", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Changed Type",{{"Column1", "Metric"}})
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_ResultType = Table
+

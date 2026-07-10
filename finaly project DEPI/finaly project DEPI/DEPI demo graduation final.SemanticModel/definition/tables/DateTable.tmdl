@@ -1,0 +1,70 @@
+table DateTable
+	lineageTag: b98d28a7-4f60-4c92-9d5e-89157a4903a5
+
+	measure 'CPI Status' =
+			
+			IF(
+			    [CPI YoY % New] > 2,
+			    "Above Target",
+			    "Within Target"
+			)
+		displayFolder: Measures status
+		lineageTag: 4b15fdd5-83a7-4dae-bd6b-2e87906596ac
+
+	measure 'Z Score Status' =
+			
+			SWITCH(
+			    TRUE(),
+			    [CPI Z Score] >= 2, "Extreme High",
+			    [CPI Z Score] >= 1, "High",
+			    [CPI Z Score] >= 0, "Normal",
+			    "Low"
+			)
+		displayFolder: Measures status
+		lineageTag: 1eadc006-ae21-4366-90b8-50a1da5d4246
+
+	measure 'Momentum Status' =
+			
+			IF(
+			    [CPI Momentum] > 0,
+			    "Accelerating",
+			    "Decelerating"
+			)
+		displayFolder: Measures status
+		lineageTag: 67e8feec-9360-445d-8f53-eac6f77c7749
+
+	measure 'Trend Status Detail' =
+			
+			IF(
+			    [Inflation Trend Status] = "RISING",
+			    "Positive Trend",
+			    "Negative Trend"
+			)
+		displayFolder: Measures status
+		lineageTag: 1b31e410-b42f-42d8-a38b-b8c030033634
+
+	column Date
+		formatString: General Date
+		lineageTag: 8907fdc4-a960-4b88-85f7-b56f5898485c
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		variation Variation
+			isDefault
+			relationship: 21f8afd5-fff9-4c7f-b937-d81243eeb845
+			defaultHierarchy: LocalDateTable_30db7b66-8254-43a6-a473-80a1152e280a.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DateTable = calculated
+		mode: import
+		source =
+				
+				CALENDAR(
+				MIN('data source finance'[Date]),
+				MAX('data source finance'[Date])
+				)
+
+	annotation PBI_Id = 0f53a5737c4c4a429803664902b06c9c
+

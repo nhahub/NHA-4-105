@@ -1,0 +1,137 @@
+table Crisis_Events
+	lineageTag: d38dca36-4ac4-41e3-a5b1-0e2bb3e0b214
+
+	measure Is_In_Selected_Crisis =
+			
+			VAR SelectedStart = SELECTEDVALUE('Crisis_Events'[Start Date])
+			VAR SelectedEnd = SELECTEDVALUE('Crisis_Events'[End Date])
+			VAR CurrentContextDate = MAX('DateTable'[Date])
+			RETURN
+			    IF(
+			        ISFILTERED('Crisis_Events'[Crisis Name]),
+			        IF(CurrentContextDate >= SelectedStart && CurrentContextDate <= SelectedEnd, 1, 0),
+			        1
+			    )
+		formatString: 0
+		lineageTag: 4bf21568-7566-418a-8c30-3727e67184cf
+
+	measure 'Gold Return (Crisis Adaptive)' =
+			
+			CALCULATE(
+			    AVERAGE('data source finance'[daily_return]),
+			    FILTER(
+			        VALUES('DateTable'[Date]),
+			        [Is_In_Selected_Crisis] = 1
+			    )
+			)
+		lineageTag: 91dd3548-3c61-4f52-8500-48b7683296f5
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Protection Score' =
+			
+			ROUND(
+			(
+			    [Gold Inflation Beta] +
+			    [BTC Inflation Beta] -
+			    ABS([SP500 Inflation Beta])
+			) * 10,
+			0
+			)
+		lineageTag: c0574ad5-a0c3-4dca-82bc-17d5c30f268a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Crisis ID'
+		formatString: 0
+		lineageTag: 12293360-60e8-4eb4-8b1d-bb7a532cf4db
+		summarizeBy: count
+		isNameInferred
+		sourceColumn: [Crisis ID]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Crisis Name'
+		lineageTag: 8fe81c5f-eb59-44a5-bea0-c342787c5b29
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Crisis Name]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Start Date'
+		formatString: General Date
+		lineageTag: 0e3f0456-93e4-4ae1-8f9a-eaff0e28d7f0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Start Date]
+
+		variation Variation
+			isDefault
+			relationship: 28a9d3ac-6e91-4bb5-9ba0-01ffd1950c75
+			defaultHierarchy: LocalDateTable_c48a9ef3-bc07-4f2e-8da5-9495c8972fd6.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'End Date'
+		formatString: General Date
+		lineageTag: 9ac0708f-c894-4e29-b270-48c204b7f887
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [End Date]
+
+		variation Variation
+			isDefault
+			relationship: 104200ee-b95b-46a2-b7c8-744f2cd7fd53
+			defaultHierarchy: LocalDateTable_f99eff86-5a32-4aec-baa0-c12c2e085b08.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column Icon/Subtitle
+		lineageTag: 381460ac-408e-4c67-8acc-21ebd35329e9
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Icon/Subtitle]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Description
+		lineageTag: a07eb3c6-685f-443a-96ae-03d1e78e72f5
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Description]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Sort Order'
+		formatString: 0
+		lineageTag: d48f8744-645d-4df5-b6f9-cd83b7a77257
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Sort Order]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Crisis_Events = calculated
+		mode: import
+		source =
+				
+				DATATABLE(
+				    "Crisis ID", INTEGER,
+				    "Crisis Name", STRING,
+				    "Start Date", DATETIME,
+				    "End Date", DATETIME,
+				    "Icon/Subtitle", STRING,
+				    "Description", STRING,
+				    "Sort Order", INTEGER,
+				    {
+				        {1, "COVID-19 Crash", "2020-03-01", "2020-05-31", "Mar 2020", "Market panic, lockdowns begin", 1},
+				        {2, "2022 Inflation Shock", "2022-02-01", "2022-06-30", "Feb 2022", "CPI spikes to 40-year high levels", 2},
+				        {3, "Ukraine War", "2022-02-24", "2022-05-31", "Feb 2022", "Commodity surge and supply shock", 3},
+				        {4, "Rate Hike Cycle", "2023-03-01", "2023-12-31", "Mar 2023", "Aggressive rate tightening begins", 4},
+				        {5, "Banking Stress", "2023-03-01", "2023-04-30", "Mar 2023", "Regional bank crisis and liquidity stress", 5}
+				    }
+				)
+
+	annotation PBI_Id = 831bd903ed91450892e0696d17ba3def
+

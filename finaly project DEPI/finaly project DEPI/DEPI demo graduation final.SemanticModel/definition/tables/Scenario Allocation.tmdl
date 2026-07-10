@@ -1,0 +1,58 @@
+table 'Scenario Allocation'
+	lineageTag: 78c9712a-e5ab-4a25-a063-716c2f4378b3
+
+	column Scenario
+		dataType: string
+		lineageTag: da9f01fb-f420-45d2-a449-b27a974fef8e
+		summarizeBy: none
+		sourceColumn: Scenario
+
+		annotation SummarizationSetBy = Automatic
+
+	column Gold
+		dataType: int64
+		formatString: 0
+		lineageTag: 1083120c-aae5-4b41-bf3b-4e15b701bafd
+		summarizeBy: none
+		sourceColumn: Gold
+
+		annotation SummarizationSetBy = User
+
+	column BTC
+		dataType: int64
+		formatString: 0
+		lineageTag: a89d30fe-ad20-453e-b674-fcfee17209f5
+		summarizeBy: none
+		sourceColumn: BTC
+
+		annotation SummarizationSetBy = User
+
+	column SP500
+		dataType: int64
+		formatString: 0
+		lineageTag: 48c62b8f-8f36-4837-9f2a-e5005f49d6ad
+		summarizeBy: none
+		sourceColumn: SP500
+
+		annotation SummarizationSetBy = User
+
+	column Cash
+		dataType: int64
+		formatString: 0
+		lineageTag: 07b2a98f-4bca-4847-93ba-8b242a88d083
+		summarizeBy: none
+		sourceColumn: Cash
+
+		annotation SummarizationSetBy = User
+
+	partition 'Scenario Allocation' = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45W8shMz1DwzEvLSSzJzM9T0lEyNQAShqZAwghEGBooxepEK/nmp6QWJZakoig1hirQUTJBUuqTX46iCmwWCJsbQBXFAgA=", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Scenario = _t, Gold = _t, BTC = _t, SP500 = _t, Cash = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Scenario", type text}, {"Gold", Int64.Type}, {"BTC", Int64.Type}, {"SP500", Int64.Type}, {"Cash", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

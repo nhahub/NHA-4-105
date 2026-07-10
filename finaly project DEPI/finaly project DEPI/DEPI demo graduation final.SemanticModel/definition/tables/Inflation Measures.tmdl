@@ -1,0 +1,1098 @@
+table 'Inflation Measures'
+	lineageTag: 70940377-e007-4a24-994d-b4de707fdae3
+
+	measure 'CPI Momentum' =
+			
+			VAR CurrentCPI =
+			    MAX(Monthly_Data[Inflation])
+			
+			VAR CPI_3M_Ago =
+			    CALCULATE(
+			        MAX(Monthly_Data[Inflation]),
+			        DATEADD(DateTable[Date], -3, MONTH)
+			    )
+			
+			RETURN
+			CurrentCPI - CPI_3M_Ago
+		lineageTag: 63493e6e-a907-4ff0-866f-520a5752bc8e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'CPI Z Score' =
+			
+			VAR CurrentCPI =
+			    MAX(Monthly_Data[Inflation])
+			
+			VAR MeanCPI =
+			    CALCULATE(
+			        AVERAGE(Monthly_Data[Inflation]),
+			        ALL(Monthly_Data)
+			    )
+			
+			VAR StdCPI =
+			    CALCULATE(
+			        STDEV.P(Monthly_Data[Inflation]),
+			        ALL(Monthly_Data)
+			    )
+			
+			RETURN
+			DIVIDE(CurrentCPI - MeanCPI, StdCPI)
+		lineageTag: d67d8c3d-7c57-43a8-9e72-c0f6a92b47fc
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure CPI =
+			
+			AVERAGE(Monthly_Data[Inflation])
+		lineageTag: db0bbe55-d901-4a11-8d97-d6a9640dfd13
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'CPI YoY %' = ```
+			
+			VAR CurrentCPI =
+			    [CPI]
+			
+			VAR PreviousYearCPI =
+			    CALCULATE(
+			        [CPI],
+			        DATEADD(DateTable[Date], -12, MONTH)
+			    )
+			
+			RETURN
+			IF(
+			    ISBLANK(PreviousYearCPI),
+			    BLANK(),
+			    DIVIDE(CurrentCPI - PreviousYearCPI, PreviousYearCPI) 
+			)
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 881cc2dd-8e52-4e76-b1e3-e4d81abfa545
+
+	measure 'CPI MoM %' =
+			
+			VAR CurrentCPI =
+			    [CPI]
+			
+			VAR PreviousMonthCPI =
+			    CALCULATE(
+			        [CPI],
+			        DATEADD(DateTable[Date], -1, MONTH)
+			    )
+			
+			RETURN
+			IF(
+			    ISBLANK(PreviousMonthCPI),
+			    BLANK(),
+			    DIVIDE(CurrentCPI - PreviousMonthCPI, PreviousMonthCPI) * 100
+			)
+		lineageTag: b6b4653b-3ed6-4609-93f1-ac8a203386cb
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Gold Price' =
+			
+			AVERAGE(Monthly_Data[Gold])
+		displayFolder: Indexed Measures
+		lineageTag: 4ece68d2-6ba3-4075-b6b9-de86f75ecc42
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'BTC Price' =
+			
+			AVERAGE(Monthly_Data[BTC])
+		displayFolder: Indexed Measures
+		lineageTag: 786353b6-4268-4980-aa02-51d8339a5bd1
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'SP500 Price' =
+			
+			AVERAGE(Monthly_Data[SP500])
+		displayFolder: Indexed Measures
+		lineageTag: 550dbba3-5a3b-44e0-8dd4-1ec938e64961
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Gold Indexed' =
+			
+			VAR BaseGold =
+			    CALCULATE(
+			        FIRSTNONBLANK(Monthly_Data[Gold],1),
+			        ALL(Monthly_Data)
+			    )
+			RETURN
+			DIVIDE([Gold Price], BaseGold) * 100
+		displayFolder: Indexed Measures
+		lineageTag: 32b1dae7-8b56-49ca-817f-a88f13babd5c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'BTC Indexed' =
+			
+			VAR BaseBTC =
+			    CALCULATE(
+			        FIRSTNONBLANK(Monthly_Data[BTC],1),
+			        ALL(Monthly_Data)
+			    )
+			RETURN
+			DIVIDE([BTC Price], BaseBTC) * 100
+		displayFolder: Indexed Measures
+		lineageTag: 5daeea73-0e64-4ce7-84c5-890837099088
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'SP500 Indexed' =
+			
+			VAR BaseSP =
+			    CALCULATE(
+			        FIRSTNONBLANK(Monthly_Data[SP500],1),
+			        ALL(Monthly_Data)
+			    )
+			RETURN
+			DIVIDE([SP500 Price], BaseSP) * 100
+		displayFolder: Indexed Measures
+		lineageTag: ff8959f2-f69e-4c55-a1c1-784233c3f149
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'CPI YoY % New' =
+			
+			VAR CurrentMonth =
+			    MAX(Monthly_Data[Month])
+			
+			VAR CurrentCPI =
+			    MAX(Monthly_Data[Inflation])
+			
+			VAR PreviousYearCPI =
+			    CALCULATE(
+			        MAX(Monthly_Data[Inflation]),
+			        FILTER(
+			            ALL(Monthly_Data),
+			            Monthly_Data[Month] = EDATE(CurrentMonth,-12)
+			        )
+			    )
+			
+			RETURN
+			DIVIDE(
+			    CurrentCPI - PreviousYearCPI,
+			    PreviousYearCPI
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: ea4021b3-d5f9-4ee9-9181-50d37404de34
+
+	measure 'Inflation Trend Status' =
+			
+			SWITCH(
+			    TRUE(),
+			    [CPI Momentum] > 0, "RISING",
+			    [CPI Momentum] < 0, "FALLING",
+			    "STABLE"
+			)
+		lineageTag: f6dddcc6-f1ed-42c4-b160-f9bd9c3381ed
+
+	measure 'Month Name'
+		displayFolder: Indexed Measures
+		lineageTag: e0ae2bcb-95b7-444e-b23d-d28502acd452
+
+	measure 'Trend Color' =
+			
+			SWITCH(
+			    [Inflation Trend Status],
+			    "RISING", "#DC2626",
+			    "FALLING", "#2563EB",
+			    "#F59E0B"
+			)
+		displayFolder: Indexed Measures
+		lineageTag: a3a7a031-015b-443a-a4de-0e891b3d3272
+
+	measure 'Gold Total Return' =
+			
+			VAR FirstValue =
+			    CALCULATE(
+			        FIRSTNONBLANK(Monthly_Data[Gold],1),
+			        ALL(Monthly_Data)
+			    )
+			
+			VAR LastValue =
+			    CALCULATE(
+			        LASTNONBLANK(Monthly_Data[Gold],1),
+			        ALL(Monthly_Data)
+			    )
+			
+			RETURN
+			DIVIDE(LastValue - FirstValue , FirstValue)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: dashboard meas2
+		lineageTag: 27405241-986e-42d3-800d-6c1ec2b4bf3c
+
+	measure 'BTC Total Return' =
+			
+			VAR FirstValue =
+			    CALCULATE(
+			        FIRSTNONBLANK(Monthly_Data[BTC],1),
+			        ALL(Monthly_Data)
+			    )
+			
+			VAR LastValue =
+			    CALCULATE(
+			        LASTNONBLANK(Monthly_Data[BTC],1),
+			        ALL(Monthly_Data)
+			    )
+			
+			RETURN
+			DIVIDE(LastValue - FirstValue , FirstValue)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: dashboard meas2
+		lineageTag: 3a746fbd-bcc0-482d-a7e7-fe8e774552d2
+
+	measure 'SP500 Total Return' =
+			
+			VAR FirstValue =
+			    CALCULATE(
+			        FIRSTNONBLANK(Monthly_Data[SP500],1),
+			        ALL(Monthly_Data)
+			    )
+			
+			VAR LastValue =
+			    CALCULATE(
+			        LASTNONBLANK(Monthly_Data[SP500],1),
+			        ALL(Monthly_Data)
+			    )
+			
+			RETURN
+			DIVIDE(
+			    LastValue - FirstValue,
+			    FirstValue
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: dashboard meas2
+		lineageTag: c5fa1b5c-b4bc-4991-ac41-fbd8f6574ec1
+
+	measure 'Gold CAGR' =
+			
+			VAR Years =
+			    DISTINCTCOUNT(Monthly_Data[Year])
+			
+			VAR FirstValue =
+			    CALCULATE(
+			        FIRSTNONBLANK(Monthly_Data[Gold],1),
+			        ALL(Monthly_Data)
+			    )
+			
+			VAR LastValue =
+			    CALCULATE(
+			        LASTNONBLANK(Monthly_Data[Gold],1),
+			        ALL(Monthly_Data)
+			    )
+			
+			RETURN
+			POWER(
+			    DIVIDE(LastValue,FirstValue),
+			    1/Years
+			) - 1
+		displayFolder: dashboard meas2
+		lineageTag: 29f95505-0a92-4a23-a58e-0ab36ea293cc
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'BTC CAGR' =
+			
+			VAR Years =
+			    DISTINCTCOUNT(Monthly_Data[Year])
+			
+			VAR FirstValue =
+			    CALCULATE(
+			        FIRSTNONBLANK(Monthly_Data[BTC],1),
+			        ALL(Monthly_Data)
+			    )
+			
+			VAR LastValue =
+			    CALCULATE(
+			        LASTNONBLANK(Monthly_Data[BTC],1),
+			        ALL(Monthly_Data)
+			    )
+			
+			RETURN
+			POWER(
+			    DIVIDE(LastValue,FirstValue),
+			    1/Years
+			) - 1
+		displayFolder: dashboard meas2
+		lineageTag: 11b81a27-bdc0-413d-9e78-6771f249d93e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'SP500 CAGR' =
+			
+			VAR Years =
+			    DISTINCTCOUNT(Monthly_Data[Year])
+			
+			VAR FirstValue =
+			    CALCULATE(
+			        FIRSTNONBLANK(Monthly_Data[SP500],1),
+			        ALL(Monthly_Data)
+			    )
+			
+			VAR LastValue =
+			    CALCULATE(
+			        LASTNONBLANK(Monthly_Data[SP500],1),
+			        ALL(Monthly_Data)
+			    )
+			
+			RETURN
+			POWER(
+			    DIVIDE(LastValue,FirstValue),
+			    1/Years
+			) - 1
+		displayFolder: dashboard meas2
+		lineageTag: b99ff35c-4f4b-4bc8-8727-fb77c3232e60
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'BTC Monthly Return' =
+			
+			VAR CurrentValue =
+			    MAX(Monthly_Data[BTC])
+			
+			VAR PreviousValue =
+			    CALCULATE(
+			        MAX(Monthly_Data[BTC]),
+			        DATEADD(Monthly_Data[Month],-1,MONTH)
+			    )
+			
+			RETURN
+			DIVIDE(
+			    CurrentValue - PreviousValue,
+			    PreviousValue
+			)
+		displayFolder: dashboard meas2
+		lineageTag: 627c2439-a5af-4bd3-9c5f-b3b80d7c8b8e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'SP500 Monthly Return' =
+			
+			VAR CurrentValue =
+			    MAX(Monthly_Data[SP500])
+			
+			VAR PreviousValue =
+			    CALCULATE(
+			        MAX(Monthly_Data[SP500]),
+			        DATEADD(Monthly_Data[Month],-1,MONTH)
+			    )
+			
+			RETURN
+			DIVIDE(
+			    CurrentValue - PreviousValue,
+			    PreviousValue
+			)
+		displayFolder: dashboard meas2
+		lineageTag: b59d1f5f-71ec-4b76-94cb-54146576ef3c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'BTC Volatility' =
+			
+			STDEVX.P(
+			    VALUES(Monthly_Data[Month]),
+			    [BTC Monthly Return]
+			) * SQRT(12)
+		displayFolder: dashboard meas2
+		lineageTag: 8fa98e0d-303d-4639-8d55-a83910eedac1
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'SP500 Volatility' =
+			
+			STDEVX.P(
+			    VALUES(Monthly_Data[Month]),
+			    [SP500 Monthly Return]
+			) * SQRT(12)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: dashboard meas2
+		lineageTag: 12af4343-e1a1-492c-9200-0a260365c6cf
+
+	measure 'BTC Sharpe' =
+			
+			DIVIDE(
+			    [BTC CAGR],
+			    [BTC Volatility]
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: dashboard meas2
+		lineageTag: 72af7abe-c324-4762-853e-6c22fe545e45
+
+	measure 'SP500 Sharpe' =
+			
+			DIVIDE(
+			    [SP500 CAGR],
+			    [SP500 Volatility]
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: dashboard meas2
+		lineageTag: af582132-5971-4b00-a190-09c321dbeb7f
+
+	measure 'CPI Median' =
+			
+			MEDIAN(Monthly_Data[Inflation])
+		displayFolder: dashboard meas2
+		lineageTag: 5e233612-a7ac-40b9-8a64-8f3a59ac6265
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Gold High Inflation' =
+			
+			VAR MedianValue =
+			    CALCULATE(
+			        MEDIAN(Monthly_Data[Inflation]),
+			        ALL(Monthly_Data)
+			    )
+			
+			RETURN
+			CALCULATE(
+			    AVERAGE(Monthly_Data[Gold]),
+			    FILTER(
+			        ALL(Monthly_Data),
+			        Monthly_Data[Inflation] > MedianValue
+			    )
+			)
+		displayFolder: Conditional Analysis
+		lineageTag: a35ded03-026a-4e0a-9581-d2f5f717be6f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Gold Low Inflation' =
+			
+			CALCULATE(
+			    AVERAGE(Monthly_Data[Gold]),
+			    FILTER(
+			        ALL(Monthly_Data),
+			        Monthly_Data[Inflation] <= [CPI Median]
+			    )
+			)
+		displayFolder: Conditional Analysis
+		lineageTag: 5ddb2b6b-3d09-4980-85ee-c4a6efc1caaa
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'BTC High Inflation' =
+			
+			VAR MedianValue =
+			    CALCULATE(
+			        MEDIAN(Monthly_Data[Inflation]),
+			        ALL(Monthly_Data)
+			    )
+			
+			RETURN
+			CALCULATE(
+			    AVERAGE(Monthly_Data[BTC]),
+			    FILTER(
+			        ALL(Monthly_Data),
+			        Monthly_Data[Inflation] > MedianValue
+			    )
+			)
+		displayFolder: Conditional Analysis
+		lineageTag: 893bffc7-7d1d-42e6-a338-f7ef8e558c82
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'BTC Low Inflation' =
+			
+			CALCULATE(
+			    AVERAGE(Monthly_Data[BTC]),
+			    FILTER(
+			        ALL(Monthly_Data),
+			        Monthly_Data[Inflation] <= [CPI Median]
+			    )
+			)
+		displayFolder: Conditional Analysis
+		lineageTag: f5a84c88-b4a7-4c77-b2cc-547a6e78a17d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'SP500 High Inflation' =
+			
+			VAR MedianValue =
+			    CALCULATE(
+			        MEDIAN(Monthly_Data[Inflation]),
+			        ALL(Monthly_Data)
+			    )
+			
+			RETURN
+			CALCULATE(
+			    AVERAGE(Monthly_Data[SP500]),
+			    FILTER(
+			        ALL(Monthly_Data),
+			        Monthly_Data[Inflation] > MedianValue
+			    )
+			)
+		displayFolder: Conditional Analysis
+		lineageTag: fa42f3f1-8a77-4886-b46e-5721d6bf140f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'SP500 Low Inflation' =
+			
+			CALCULATE(
+			    AVERAGE(Monthly_Data[SP500]),
+			    FILTER(
+			        ALL(Monthly_Data),
+			        Monthly_Data[Inflation] <= [CPI Median]
+			    )
+			)
+		displayFolder: Conditional Analysis
+		lineageTag: 0943e563-8fea-471d-8691-2576edcc235f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'BTC Inflation Beta' =
+			
+			DIVIDE(
+			    [BTC CAGR],
+			    [CPI YoY % New]
+			)
+		displayFolder: Beta meas
+		lineageTag: 6272c5f6-8216-4a9c-9367-82dd228b9826
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Gold Inflation Beta' =
+			
+			DIVIDE(
+			    [Gold CAGR],
+			    [CPI YoY % New]
+			)
+		displayFolder: Beta meas
+		lineageTag: ef54ccc9-d193-4e9b-8a3e-82bd02990cad
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'SP500 Inflation Beta' =
+			
+			DIVIDE(
+			    [SP500 CAGR],
+			    [CPI YoY % New]
+			)
+		displayFolder: Beta meas
+		lineageTag: 8e5ca345-03b6-4630-835d-eaf853a9dba1
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Inflation Beta' =
+			
+			SWITCH(
+			    SELECTEDVALUE('Asset (2)'[Asset]),
+			    "Gold", [Gold Inflation Beta],
+			    "Bitcoin", [BTC Inflation Beta],
+			    "SP500", [SP500 Inflation Beta]
+			)
+		displayFolder: Beta meas
+		lineageTag: 06d26622-0595-416a-b504-473f7c0b2b0d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Dynamic CAGR' =
+			
+			SWITCH(
+			    SELECTEDVALUE('Asset (2)'[Asset]),
+			    "Gold", [Gold CAGR],
+			    "BTC", [BTC CAGR],
+			    "SP500", [SP500 CAGR]
+			)
+		displayFolder: dashboard meas2
+		lineageTag: 0651c2f9-0a4c-4c33-b464-90a82ce7a9ea
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Gold Volatility' =
+			
+			DIVIDE(
+			    [Gold Total Return],
+			    8
+			)
+		displayFolder: dashboard meas2
+		lineageTag: 28d10d5f-cc50-4c7b-ac2b-402890dd4905
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Dynamic Volatility' =
+			
+			VAR SelectedAsset =
+			    SELECTEDVALUE('Asset (2)'[Asset])
+			RETURN
+			SWITCH(
+			    SelectedAsset,
+			    "Gold", [Gold Volatility],
+			    "Bitcoin", [BTC Volatility],
+			    "SP500", [SP500 Volatility]
+			)
+		displayFolder: dashboard meas2
+		lineageTag: c104fd19-10cb-436d-9b22-9fc5cdb484c7
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Gold Sharpe' =
+			
+			DIVIDE(
+			    [Gold CAGR],
+			    [Gold Volatility]
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: dashboard meas2
+		lineageTag: a0970835-21b5-4773-ae70-28da681414a4
+
+	measure 'Dynamic Sharpe' =
+			
+			VAR SelectedAsset =
+			    SELECTEDVALUE('Asset (2)'[Asset])
+			RETURN
+			SWITCH(
+			    SelectedAsset,
+			    "Gold", [Gold Sharpe],
+			    "Bitcoin", [BTC Sharpe],
+			    "SP500", [SP500 Sharpe]
+			)
+		displayFolder: dashboard meas2
+		lineageTag: 91a0fffd-7691-4a05-8a3d-9b46b766b75d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Avg BTC' =
+			
+			AVERAGE(Monthly_Data[BTC])
+		displayFolder: dashboard meas2
+		lineageTag: 5e2cf1d5-6000-4e11-b730-fa587156a7ef
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Avg Gold' =
+			
+			AVERAGE(Monthly_Data[Gold])
+		displayFolder: dashboard meas2
+		lineageTag: 42c46dfe-c7f1-4e9a-b081-12cac9ef021a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Gold_BTC_Correlation =
+			
+			VAR AvgGold =
+			    AVERAGE(Monthly_Data[Gold])
+			
+			VAR AvgBTC =
+			    AVERAGE(Monthly_Data[BTC])
+			
+			VAR Numerator =
+			    SUMX(
+			        Monthly_Data,
+			        (Monthly_Data[Gold] - AvgGold)
+			        *
+			        (Monthly_Data[BTC] - AvgBTC)
+			    )
+			
+			VAR Denominator =
+			    SQRT(
+			        SUMX(
+			            Monthly_Data,
+			            POWER(Monthly_Data[Gold] - AvgGold, 2)
+			        )
+			        *
+			        SUMX(
+			            Monthly_Data,
+			            POWER(Monthly_Data[BTC] - AvgBTC, 2)
+			        )
+			    )
+			
+			RETURN
+			DIVIDE(Numerator, Denominator)
+		displayFolder: dashboard meas2
+		lineageTag: ae9dd691-2b39-4b5a-944c-da4e66943073
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Gold_SP500_Correlation =
+			
+			VAR AvgGold =
+			    AVERAGE(Monthly_Data[Gold])
+			
+			VAR AvgSP500 =
+			    AVERAGE(Monthly_Data[SP500])
+			
+			VAR Numerator =
+			    SUMX(
+			        Monthly_Data,
+			        (Monthly_Data[Gold] - AvgGold)
+			        *
+			        (Monthly_Data[SP500] - AvgSP500)
+			    )
+			
+			VAR Denominator =
+			    SQRT(
+			        SUMX(
+			            Monthly_Data,
+			            POWER(Monthly_Data[Gold] - AvgGold, 2)
+			        )
+			        *
+			        SUMX(
+			            Monthly_Data,
+			            POWER(Monthly_Data[SP500] - AvgSP500, 2)
+			        )
+			    )
+			
+			RETURN
+			DIVIDE(Numerator, Denominator)
+		displayFolder: dashboard meas2
+		lineageTag: 1cd9549d-c5ef-419c-8dff-171f78212327
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure BTC_SP500_Correlation =
+			
+			VAR AvgBTC =
+			    AVERAGE(Monthly_Data[BTC])
+			
+			VAR AvgSP500 =
+			    AVERAGE(Monthly_Data[SP500])
+			
+			VAR Numerator =
+			    SUMX(
+			        Monthly_Data,
+			        (Monthly_Data[BTC] - AvgBTC)
+			        *
+			        (Monthly_Data[SP500] - AvgSP500)
+			    )
+			
+			VAR Denominator =
+			    SQRT(
+			        SUMX(
+			            Monthly_Data,
+			            POWER(Monthly_Data[BTC] - AvgBTC, 2)
+			        )
+			        *
+			        SUMX(
+			            Monthly_Data,
+			            POWER(Monthly_Data[SP500] - AvgSP500, 2)
+			        )
+			    )
+			
+			RETURN
+			DIVIDE(Numerator, Denominator)
+		displayFolder: dashboard meas2
+		lineageTag: dd23dbb3-9369-4427-b7bc-389a4f6d0ea0
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Dynamic Correlation' =
+			
+			SWITCH(
+			    SELECTEDVALUE('Correlation'[Pair]),
+			    "Gold / Bitcoin", [Gold_BTC_Correlation],
+			    "Gold / SP500", [Gold_SP500_Correlation],
+			    "Bitcoin / SP500", [BTC_SP500_Correlation]
+			)
+		displayFolder: dashboard meas2
+		lineageTag: 3d51b372-8f42-4131-b699-c3fba21d8387
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Portfolio Sharpe' =
+			
+			([Gold Sharpe] + [BTC Sharpe] + [SP500 Sharpe]) / 3
+		displayFolder: dashboard meas2
+		lineageTag: 70680c48-9f01-4274-b600-64365e6f2e04
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Sharpe Rank' =
+			
+			RANKX(
+			    ALL('Asset (2)'[Asset]),
+			    [Dynamic Sharpe],
+			    ,
+			    DESC
+			)
+		formatString: 0
+		displayFolder: dashboard meas2
+		lineageTag: f2741793-2369-4542-bbd7-1ddf70c1ebad
+
+	measure 'Sharpe Bar' =
+			
+			REPT("■", ROUND([Dynamic Sharpe] * 10,0))
+		displayFolder: dashboard meas2
+		lineageTag: c9359a46-178e-4bea-8166-443b0fdd0113
+
+	measure 'Current CPI YoY KPI' = ```
+			
+			VAR LatestReportingDate = 
+			    CALCULATE(
+			        MAX('Monthly_Data'[Month]), 
+			        REMOVEFILTERS('DateTable')
+			    )
+			RETURN
+			    CALCULATE(
+			        [CPI YoY %], 
+			        'DateTable'[Date] = LatestReportingDate
+			    )
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Conditional Analysis
+		lineageTag: a72b4f24-c4dd-41b5-9e48-42737a9a8b73
+
+	measure 'Gold High Inflation2' = ```
+			
+			CALCULATE(
+			    AVERAGE('Monthly_Data'[Gold]),
+			    FILTER(
+			        ALLSELECTED('Monthly_Data'), 
+			        CONTAINSSTRING('Monthly_Data'[Inflation Regime], "High")
+			    )
+			)
+			```
+		displayFolder: Beta meas
+		lineageTag: 4f790a86-dc39-4979-9ef8-1bbb972c85b5
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'BTC High Inflation2' = ```
+			
+			CALCULATE(
+			    AVERAGE('Monthly_Data'[BTC]),
+			    FILTER(
+			        ALLSELECTED('Monthly_Data'), 
+			        CONTAINSSTRING('Monthly_Data'[Inflation Regime], "High")
+			    )
+			)
+			```
+		displayFolder: Beta meas
+		lineageTag: 3ae096dc-75c5-4177-88d1-93a3cc0783a0
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'SP500 High Inflation2' = ```
+			
+			CALCULATE(
+			    AVERAGE('Monthly_Data'[SP500]),
+			    FILTER(
+			        ALLSELECTED('Monthly_Data'), 
+			        CONTAINSSTRING('Monthly_Data'[Inflation Regime], "High")
+			    )
+			)
+			```
+		displayFolder: Beta meas
+		lineageTag: 314a74b6-44ab-43b3-9972-bdf45f8846de
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Gold Indexed2' = ```
+			
+			VAR FirstAvailablePrice = 
+			    CALCULATE(
+			        FIRSTNONBLANKVALUE('DateTable'[Date], SUM('data source finance'[gold_price])),
+			        ALLSELECTED('DateTable')
+			    )
+			VAR CurrentPrice = SUM('data source finance'[gold_price])
+			RETURN
+			    DIVIDE(CurrentPrice, FirstAvailablePrice, 0) * 100
+			```
+		lineageTag: 924dc6cd-2c8d-47b6-b8c1-ab630f68ad87
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'BTC Indexed2' = ```
+			
+			VAR FirstAvailablePrice = 
+			    CALCULATE(
+			        FIRSTNONBLANKVALUE('DateTable'[Date], SUM('data source finance'[BTC])),
+			        ALLSELECTED('DateTable')
+			    )
+			VAR CurrentPrice = SUM('data source finance'[BTC])
+			RETURN
+			    DIVIDE(CurrentPrice, FirstAvailablePrice, 0) * 100
+			```
+		displayFolder: Indexed Measures
+		lineageTag: 49eabbbf-f68d-492c-8978-1612c9a11aa1
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'SP500 Indexed2' = ```
+			
+			VAR FirstAvailablePrice = 
+			    CALCULATE(
+			        FIRSTNONBLANKVALUE('DateTable'[Date], SUM('data source finance'[close])),
+			        ALLSELECTED('DateTable')
+			    )
+			VAR CurrentPrice = SUM('data source finance'[close])
+			RETURN
+			    DIVIDE(CurrentPrice, FirstAvailablePrice, 0) * 100
+			```
+		displayFolder: Indexed Measures
+		lineageTag: 71941a14-72e6-4bfb-b993-f6a68e3f9825
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Portfolio Inflation Protection Score' = ```
+			
+			VAR GoldWeight = 0.35
+			VAR BTCWeight = 0.25
+			VAR SP500Weight = 0.30
+			VAR CashWeight = 0.10
+			
+			// Pull the dynamic correlation coefficients we created in Step 4
+			VAR GoldCorr = [Gold_CPI_Correlation]
+			VAR BTCCorr = [BTC_CPI_Correlation]
+			VAR SP500Corr = [SP500_CPI_Correlation]
+			
+			// Normalize correlations to a positive protective scale (0 to 100)
+			VAR TargetScore = 
+			    ( (GoldCorr * GoldWeight) + (BTCCorr * BTCWeight) - (SP500Corr * SP500Weight) + CashWeight ) * 100
+			
+			RETURN
+			    // Cap the score limits dynamically between 0 and 100
+			    IF(TargetScore > 100, 100, IF(TargetScore < 0, 0, ROUND(TargetScore, 0)))
+			```
+		lineageTag: d897894d-7e8d-4ac6-a76a-4b2f2201408e
+
+	measure 'Recommended Allocation Pct' =
+			
+			VAR CurrentAsset = SELECTEDVALUE('Asset (2)'[Asset])
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        CONTAINSSTRING(CurrentAsset, "Gold"), 0.35,
+			        CONTAINSSTRING(CurrentAsset, "Bitcoin") || CONTAINSSTRING(CurrentAsset, "BTC"), 0.25,
+			        CONTAINSSTRING(CurrentAsset, "S&P") || CONTAINSSTRING(CurrentAsset, "SP500"), 0.30,
+			        CONTAINSSTRING(CurrentAsset, "Cash"), 0.10,
+			        BLANK()
+			    )
+		lineageTag: 1f8b9e8e-fb1c-4982-9155-f7810d27780d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Insight_Inflation_Status =
+			
+			VAR CurrentCPI = FORMAT([Current CPI YoY KPI], "0.00%")
+			VAR CurrentStreak = [CPI Momentum]
+			RETURN
+			    "CPI YoY at " & CurrentCPI & " with " & CurrentStreak & " consecutive months of increases. Inflation remains elevated relative to historical parameters."
+		lineageTag: fa49cfdf-d7ba-4a07-9de2-fc415dd37a30
+
+	measure 'CPI YoY Clean' =
+			
+			VAR PrevYear =
+			    CALCULATE(
+			        [CPI],
+			        DATEADD(DateTable[Date], -12, MONTH)
+			    )
+			
+			RETURN
+			IF(
+			    ISBLANK(PrevYear),
+			    BLANK(),
+			    DIVIDE([CPI] - PrevYear, PrevYear)
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Conditional Analysis
+		lineageTag: cf6edc5c-d332-4db1-b59f-a01f45471d1e
+
+	measure 'Test CPI' = MAX(Monthly_Data[Inflation])
+		displayFolder: Conditional Analysis
+		lineageTag: 9717d160-558c-42cc-a12f-eae529e3fc9a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'CPI YoY Trend' =
+			
+			IF(
+			    YEAR(MAX(DateTable[Date])) <= 2018,
+			    BLANK(),
+			    [CPI YoY % New]
+			)
+		displayFolder: Conditional Analysis
+		lineageTag: 5e879714-3550-463e-bb6c-5c48c47b7091
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'CPI 3M Moving Avg' =
+			
+			AVERAGEX(
+			    DATESINPERIOD(
+			        DateTable[Date],
+			        MAX(DateTable[Date]),
+			        -3,
+			        MONTH
+			    ),
+			    [CPI YoY % New]
+			)
+		displayFolder: Conditional Analysis
+		lineageTag: 2f59f98f-d4ed-46bb-8d3b-69bc6247619a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Gold Inflation Performance %' =
+			
+			DIVIDE(
+			    [Gold High Inflation] - [Gold Low Inflation],
+			    [Gold Low Inflation]
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: dca2b43a-d55f-4730-8d00-9d2bc3b5ba20
+
+	measure 'BTC Inflation Performance %' =
+			
+			DIVIDE(
+			    [BTC High Inflation] - [BTC Low Inflation],
+			    [BTC Low Inflation]
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: dashboard meas2
+		lineageTag: 88d7d0d3-899a-44bd-abae-9a1b1d1c0c89
+
+	measure 'SP500 Inflation Performance %' =
+			
+			DIVIDE(
+			    [SP500 High Inflation] - [SP500 Low Inflation],
+			    [SP500 Low Inflation]
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: dashboard meas2
+		lineageTag: 1397fd4d-4b3d-47f0-a213-1ec2ec9b3221
+
+	measure 'Total Sharpe' =
+			
+			[Gold Sharpe] + [SP500 Sharpe] + [BTC Sharpe]
+		displayFolder: dashboard meas2
+		lineageTag: 40d422b9-c6b6-4688-92b1-571129ef092a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Portfolio Type' =
+			
+			VAR Sharpe =
+			    [Total Sharpe]
+			
+			RETURN
+			SWITCH(
+			    TRUE(),
+			    Sharpe >= 2.5, "Balanced Portfolio",
+			    Sharpe >= 2, "Moderate Portfolio",
+			    "Conservative Portfolio"
+			)
+		displayFolder: Indexed Measures
+		lineageTag: 1a3dd5fe-5c4b-4aac-8d37-f4f4e797c574
+
+	partition 'Inflation Measures' = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{"Column1"})
+				in
+				    #"Removed Columns"
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+
